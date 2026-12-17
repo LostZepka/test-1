@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e1316">
+  <title>Глубина 2.0 — симулятор добычи</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="js/content.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/engine.js"></script>
+  <script defer src="js/crystal.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <header class="top"><div class="top-inner">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">◆</span><span>ГЛУБИНА<small>АТЛАС ПОДЗЕМЕЛИЙ</small></span></a>
+    <div class="header-right"><span class="version">2.0</span><div class="save-state" id="save-state"><i></i><span>Автосохранение</span></div></div>
+  </div></header>
+  <main>
+    <div class="intro">
+      <div><div class="eyebrow"><span></span><b id="sector-code">ЭКСПЕДИЦИЯ / СЕКТОР 01</b></div><h1>Пульт экспедиции</h1><p id="world-context">Исследуйте шахты, собирайте экипировку и пробивайтесь к ядру.</p></div>
+      <div class="wallet"><span title="Монеты">◉ <b id="coins">0</b></span><span title="Слитки">▰ <b id="alloy">0</b></span><span title="Очки исследований">✧ <b id="insight">2</b></span><span title="Ядра престижа">✦ <b id="cores">0</b></span></div>
+    </div>
+    <section class="stats" aria-label="Показатели добычи">
+      <div class="stat"><span class="stat-icon mint" aria-hidden="true">◆</span><div><span class="caption">Кристаллы</span><strong id="balance">0</strong></div></div>
+      <div class="stat"><span class="stat-icon blue" aria-hidden="true">ϟ</span><div><span class="caption">За удар</span><strong id="power">1</strong></div></div>
+      <div class="stat"><span class="stat-icon amber" aria-hidden="true">◷</span><div><span class="caption">В секунду</span><strong id="rate">0</strong></div></div>
+      <div class="stat"><span class="stat-icon violet" aria-hidden="true">✦</span><div><span class="caption">Уровень</span><strong id="level">1</strong></div></div>
+    </section>
+    <nav class="tabs" aria-label="Разделы экспедиции">
+      <button data-tab="mine" aria-current="page">Шахта</button><button data-tab="inventory">Инвентарь</button><button data-tab="craft">Крафт и рынок</button><button data-tab="skills">Навыки</button><button data-tab="quests">Задания</button><button data-tab="stats">Статистика</button>
+    </nav>
+    <div id="view-mine" class="view">
+      <div class="dashboard">
+        <section class="panel mine" aria-labelledby="mine-title">
+          <div class="panel-head"><div class="panel-label"><span class="section-icon mint" aria-hidden="true">⛏</span><div><h2 id="mine-title">Ручная добыча</h2><p id="sector"></p></div></div><span class="status"><i></i> АКТИВНА</span></div>
+          <div class="mine-field" id="mine-field">
+            <div class="field-label" id="scan-label">ГЕОЛОГИЧЕСКИЙ СКАН</div>
+            <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+            <button id="crystal" class="crystal" type="button" aria-label="Добыть кристаллы"><span class="orbit"></span><canvas id="mineral" width="520" height="420" aria-hidden="true"></canvas></button>
+            <span class="vein-label" id="event-banner" hidden></span>
+          </div>
+          <button id="mine-button" class="mine-action" type="button"><span aria-hidden="true">⛏</span> Добыть кристаллы</button>
+          <div class="depth-info"><span id="depth-label"></span><span><kbd>Пробел</kbd></span></div>
+          <progress id="shaft-progress" max="1" value="0" aria-label="Глубина шахты"></progress>
+          <p id="mine-feature" class="subtle"></p>
+          <div id="boss-panel" class="feature-box" hidden></div>
+          <div id="trial-panel" class="feature-box" hidden></div>
+        </section>
+        <aside class="right-stack">
+          <section class="panel shop" aria-labelledby="shop-title">
+            <div class="panel-head"><div class="panel-label"><span class="section-icon amber" aria-hidden="true">▤</span><div><h2 id="shop-title">Магазин улучшений</h2><p>Кирки и стационарные машины за кристаллы</p></div></div></div>
+            <div id="shop-list" class="shop-list"></div>
+          </section>
+          <section class="panel map-panel"><div class="panel-label"><span class="section-icon blue" aria-hidden="true">◎</span><div><h2>Атлас шахт</h2><p id="map-count"></p></div></div><div id="map-list" class="map-list"></div></section>
+        </aside>
+      </div>
+    </div>
+    <section id="view-inventory" class="view panel workspace" hidden><div class="view-title"><h2>Инвентарь</h2><p>Соберите комплект и исследуйте коллекцию минералов.</p></div><div id="inventory-content"></div></section>
+    <section id="view-craft" class="view panel workspace" hidden><div class="view-title"><h2>Крафт и рынок</h2><p>Продавайте пробы за монеты или плавьте их в слитки.</p></div><div id="craft-content"></div></section>
+    <section id="view-skills" class="view panel workspace" hidden><div class="view-title"><h2>Навыки</h2><p>Выученные навыки активной специализации действуют в полную силу. Остальные дают половину бонуса.</p></div><div id="skills-content"></div></section>
+    <section id="view-quests" class="view panel workspace" hidden><div class="view-title"><h2>Задания</h2><p>Контракты награждают монетами и очками исследований.</p></div><div id="quests-content"></div></section>
+    <section id="view-stats" class="view panel workspace" hidden>
+      <div class="view-title"><h2>Статистика и престиж</h2><p>Доход, достижения и постоянные улучшения.</p></div>
+      <div id="stats-content"></div>
+      <section class="inner-panel"><h3>Доход автодобычи</h3><canvas id="chart" width="700" height="180" role="img" aria-label="График дохода автодобычи"></canvas><p class="subtle" id="chart-caption"></p></section>
+      <section class="inner-panel"><h3>Сохранение</h3><p class="subtle">Скачайте копию прогресса или восстановите его из файла JSON.</p><div class="actions"><button class="secondary" data-action="export">Экспорт JSON</button><button class="secondary" data-action="choose-import">Импорт JSON</button><input id="import-file" type="file" accept=".json,application/json" hidden></div></section>
+    </section>
+    <footer><span>◆ ГЛУБИНА 2.0</span><span>Прогресс хранится в этом браузере</span></footer>
+  </main>
+  <div id="notices" class="notices" role="status" aria-live="polite"></div>
+  <dialog id="confirm-dialog"><div class="panel-label"><span class="section-icon violet" aria-hidden="true">✧</span><h2 id="confirm-title"></h2></div><p id="confirm-description"></p><form method="dialog"><button class="secondary" value="cancel" autofocus>Отмена</button><button class="mine-action" value="confirm">Подтвердить</button></form></dialog>
+</body>
+</html>
